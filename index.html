@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>밥친구 - 식사 중 영상 추천</title>
+<style>
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css');
+:root{--bg:#0e0e12;--s1:#17171d;--s2:#20202a;--line:#2b2b36;--ink:#f4f4f7;--mut:#8d8da0;--acc:#ff6b3d;--acc2:#ff9a5c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif}
+.app{max-width:520px;margin:0 auto;padding:20px 18px 150px;min-height:100vh}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.logo{font-weight:800;font-size:19px;letter-spacing:-.5px}.logo b{color:var(--acc)}
+.pill-sample{font-size:11px;color:var(--mut);border:1px solid var(--line);padding:4px 9px;border-radius:99px}
+h2{font-size:28px;line-height:1.25;letter-spacing:-1px;margin:0 0 6px;font-weight:800}
+.lead{color:var(--mut);font-size:14px;margin:0 0 22px}
+.sec{margin-bottom:22px}
+.sec>.h{font-size:12px;font-weight:700;color:var(--mut);letter-spacing:.5px;margin-bottom:10px;display:flex;justify-content:space-between}
+.seg{display:flex;background:var(--s1);border-radius:14px;padding:4px;gap:4px}
+.seg .chip{flex:1;text-align:center;padding:11px 0;border-radius:11px;font-size:14px;font-weight:600;color:var(--mut);cursor:pointer;transition:.15s}
+.seg .chip.on{background:var(--s2);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+.scroll .chip,.wrapchips .chip{flex:none;padding:11px 16px;border-radius:99px;background:var(--s1);border:1px solid var(--line);font-size:14px;font-weight:600;color:#c9c9d6;cursor:pointer;transition:.15s;white-space:nowrap}
+.chip.on{}
+.scroll .chip.on,.wrapchips .chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.wrapchips{display:flex;flex-wrap:wrap;gap:8px}
+.sub{display:flex!important;align-items:center;gap:7px}.sub i{width:8px;height:8px;border-radius:50%;background:var(--c);opacity:.4}
+.sub.on i{background:#fff;opacity:1}
+.cta{position:fixed;left:0;right:0;bottom:78px;padding:0 18px;max-width:520px;margin:0 auto;z-index:5}
+.cta button{width:100%;padding:17px;border:0;border-radius:18px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font:inherit;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 10px 30px #ff6b3d55;transition:.12s}
+.cta button:active{transform:scale(.97)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;background:#0e0e12ee;backdrop-filter:blur(14px);border-top:1px solid var(--line);z-index:6}
+.tabbar div{max-width:520px;margin:0 auto;display:flex}
+.tabbar button{flex:1;padding:12px 0 16px;border:0;background:none;color:var(--mut);font:inherit;font-size:11px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
+.tabbar button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button.on{color:var(--acc)}
+/* results */
+.hero{border-radius:24px;overflow:hidden;background:var(--s1);margin-bottom:12px;animation:up .4s ease both;border:1px solid var(--line)}
+.cover{position:relative;height:150px;display:flex;align-items:flex-end;padding:16px;background:linear-gradient(135deg,var(--g1),var(--g2))}
+.cover .em{position:absolute;right:14px;top:6px;font-size:76px;opacity:.9;filter:drop-shadow(0 8px 14px #0006)}
+.cover .pf{position:relative;background:#000a;color:#fff;font-size:12px;font-weight:700;padding:5px 11px;border-radius:99px;display:flex;align-items:center;gap:6px}
+.cover .pf i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.tag-top{position:absolute;left:16px;top:14px;font-size:11px;font-weight:800;background:#fff;color:#111;padding:4px 9px;border-radius:99px}
+.body{padding:16px 18px 18px}
+.cat{font-size:12px;color:var(--mut);font-weight:600}
+.title{font-size:20px;font-weight:800;letter-spacing:-.5px;margin:4px 0 4px;line-height:1.3}
+.meta{font-size:13px;color:var(--mut)}
+.tags{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}.tags span{font-size:12px;color:#c9c9d6;background:var(--s2);padding:4px 10px;border-radius:99px}
+.acts{display:flex;gap:8px;margin-top:16px}
+.acts a{flex:1;text-align:center;background:var(--ink);color:#111;font-weight:800;font-size:15px;text-decoration:none;padding:14px;border-radius:14px}
+.acts a.trlk{flex:none;background:var(--s2);color:var(--ink);font-size:13px;padding:14px 12px;border:1px solid var(--line)}
+.acts button{width:50px;border:1px solid var(--line);background:var(--s2);border-radius:14px;font-size:18px;cursor:pointer}
+.acts button:active{transform:scale(.88)}
+.why{margin-top:12px;font-size:12px;color:var(--mut)}.why summary{cursor:pointer}
+.why div{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--line)}
+.mini{display:flex;gap:14px;background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:12px;margin-bottom:10px;animation:up .4s ease both}
+.mini .th{flex:none;width:76px;height:76px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:34px;background:linear-gradient(135deg,var(--g1),var(--g2))}
+.mini .mb{flex:1;min-width:0}.mini .title{font-size:16px;margin:2px 0}
+.mini .acts{margin-top:8px}.mini .acts a{padding:9px;font-size:13px;border-radius:10px}.mini .acts button{width:40px;font-size:15px;border-radius:10px}
+.again{width:100%;margin-top:6px;padding:14px;border-radius:14px;border:1px dashed var(--line);background:none;color:var(--mut);font:inherit;font-weight:600;cursor:pointer}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+/* profile */
+.card{background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:12px}
+.card .h{font-weight:800;font-size:15px;margin-bottom:12px}
+.small{font-size:12px;color:var(--mut)}
+.sl{display:flex;align-items:center;gap:10px;margin:12px 0;font-size:14px}.sl span:first-child{width:112px;color:#d6d6e0}.sl span:last-child{width:32px;text-align:right;color:var(--mut);font-variant-numeric:tabular-nums}
+input[type=range]{flex:1;-webkit-appearance:none;height:5px;border-radius:5px;background:var(--s2);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--acc);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--acc)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--acc);border:3px solid var(--bg)}
+.bar{height:6px;background:var(--s2);border-radius:6px;overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc2),var(--acc));border-radius:6px}
+.row2{display:flex;justify-content:space-between;font-size:13px;color:#d6d6e0}
+.ghost{background:none;border:1px solid var(--line);color:var(--mut);border-radius:12px;padding:11px 14px;font:inherit;font-size:13px;cursor:pointer}
+.empty{text-align:center;padding:36px 10px;color:var(--mut);font-size:14px}
+.hist{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.hist .e{font-size:22px}.hist b{font-size:15px}.hist .meta{font-size:12px}
+.toast{position:fixed;left:50%;top:22px;transform:translate(-50%,-30px);background:#fff;color:#111;font-weight:700;padding:11px 18px;border-radius:99px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:20}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.hide{display:none}
+
+.th{position:relative;display:block;overflow:hidden;text-decoration:none}
+.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.th.big{aspect-ratio:16/9;width:100%}
+.th.sm{flex:none;width:128px;aspect-ratio:16/9;border-radius:12px;align-self:flex-start}
+.th .em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:54px}
+.th.sm .em{font-size:32px}
+.th .play{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#000a;border:2px solid #fff;transition:.15s}
+.th .play::after{content:"";position:absolute;left:21px;top:15px;border-left:15px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent}
+.th.sm .play{width:34px;height:34px;margin:-17px 0 0 -17px}.th.sm .play::after{left:13px;top:9px;border-left:11px solid #fff;border-top:7px solid transparent;border-bottom:7px solid transparent}
+.th:hover .play{transform:scale(1.1);background:var(--acc)}
+.trl{position:absolute;left:10px;bottom:10px;background:#000b;color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px}
+.badges{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pfb{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;background:var(--s2);border:1px solid var(--line);padding:3px 9px;border-radius:99px}.pfb i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.mini .mb .acts a{padding:9px 6px}
+.fit{font-size:12px;color:var(--acc);font-weight:700;margin-top:4px}
+.basis{font-size:12px;color:var(--mut);margin-bottom:10px}
+.ov{font-size:13px;color:#b9b9c8;margin-top:8px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.foot{margin-top:30px;font-size:11px;color:var(--mut);text-align:center;line-height:1.6}
+</style></head><body>
+<div class="app">
+ <div class="top"><div class="logo">밥친구<b>.</b></div><div class="pill-sample" id="status">샘플 데이터 프로토타입</div></div>
+
+ <div id="p0">
+  <h2>오늘 밥상엔<br>뭘 틀어둘까요?</h2><p class="lead">시간과 기분만 고르면 취향대로 골라드려요.</p>
+  <div class="sec"><div class="h">내 구독 서비스</div><div class="scroll" id="subChips"></div></div>
+  <div class="sec"><div class="h">식사 시간</div><div class="seg" id="timeChips"></div></div>
+  <div class="sec"><div class="h">오늘 기분</div><div class="scroll" id="moodChips"></div></div>
+  <div class="sec"><div class="h">식사 모드</div><div class="seg" id="modeChips"></div></div>
+  <div id="results" style="margin-top:28px"></div>
+ </div>
+
+ <div id="p1" class="hide">
+  <h2>내 알고리즘</h2><p class="lead">좋아요/별로예요로 자동 학습되고, 직접 조절도 돼요.</p>
+  <div class="card"><div class="h">연령대 <span class="small">나이에 맞춰 추천 범위가 달라져요</span></div><div class="seg" id="ageChips"></div></div>
+  <div class="card"><div class="h">카테고리 선호도</div><div id="catSliders"></div></div>
+  <div class="card"><div class="h">학습된 태그 취향</div><div id="tagView" class="small"></div></div>
+  <div class="card"><div class="h">학습된 채널·작품 취향</div><div id="chView" class="small"></div></div>
+  <div class="card"><div class="h">탐험 비율 <span class="small">안 본 카테고리 섞기</span></div>
+   <div class="sl"><span id="epsV"></span><input type="range" min="0" max="40" id="eps" oninput="S.eps=this.value/100;save();epsV.textContent=this.value+'%'"></div></div>
+  <div class="card"><div class="h">점수 가중치</div><div id="wSliders"></div></div>
+  <button class="ghost" onclick="if(confirm('모든 학습 데이터를 초기화할까요?')){localStorage.clear();location.reload()}">학습 데이터 초기화</button>
+ </div>
+
+ <div id="p2" class="hide"><h2>시청 기록</h2><p class="lead">평가한 영상이 여기에 쌓여요.</p><div id="hist"></div></div>
+</div>
+
+<div class="cta" id="cta"><button onclick="recommend()">추천받기</button></div>
+<div class="tabbar"><div>
+ <button id="t0" class="on" onclick="tab(0)"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>추천</button>
+ <button id="t1" onclick="tab(1)"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>내 알고리즘</button>
+ <button id="t2" onclick="tab(2)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>기록</button>
+</div></div>
+<div class="foot">This product uses the TMDB API but is not endorsed or certified by TMDB.</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== 설정 (여기에 추가하면 확장) =====
+const CATS={"시사·교양":"🕵️","웹드라마·숏폼":"🎬","예능 클립":"🤣","영화 리뷰":"🍿","브이로그·맛집":"🍜","OTT 예능·드라마":"📺"};
+const PF={"유튜브":"#ff4d4d","넷플릭스":"#e50914","티빙":"#ff153c","웨이브":"#1b6dff","디즈니+":"#113ccf","쿠팡플레이":"#00a3ff"};
+const SEARCH={"유튜브":q=>"https://www.youtube.com/results?search_query="+q,"넷플릭스":q=>"https://www.netflix.com/search?q="+q,"티빙":q=>"https://www.tving.com/search?keyword="+q,"웨이브":q=>"https://www.wavve.com/search?searchWord="+q,"디즈니+":q=>"https://www.disneyplus.com/search?q="+q,"쿠팡플레이":q=>"https://www.coupangplay.com/search?q="+q};
+const MOODS={"웃고 싶다 😆":{tags:["웃김"],maxInt:3},"가볍게 ☁️":{tags:["가벼움","공감"],maxInt:2},"몰입하고 싶다 🔥":{tags:["몰입","반전"],maxInt:5},"조용히 🌙":{tags:["차분","해설"],maxInt:2},"자극적인 게 땡겨 🌶️":{tags:["자극","반전"],maxInt:5}};
+const TIMES=[15,30,45,60];
+const AGES={"어린이 🧒":{maxInten:2,maxScreen:3,ban:["자극","무거움"],pref:["웃김","가벼움"],desc:"순한 내용만"},"10대 🎧":{maxInten:4,maxScreen:5,ban:["무거움"],pref:["웃김","반전","몰입"],desc:"무거운 내용 제외"},"20~30대 💼":{maxInten:5,maxScreen:5,ban:[],pref:[],desc:"제한 없음"},"40~50대 🏠":{maxInten:4,maxScreen:5,ban:[],pref:["공감","가벼움"],desc:"공감·편안한 내용 가산"},"60대+ 🌿":{maxInten:3,maxScreen:4,ban:["자극"],pref:["공감","가벼움","웃김"],desc:"편안하고 자극 적은 내용"}};
+const MODES={"혼밥 🧍":{maxInten:5,maxScreen:5,ban:[],pref:["몰입","자극","반전"],desc:"혼자라 집중해서 봐도 OK"},"가족과 👨‍👩‍👧":{maxInten:3,maxScreen:3,ban:["자극","무거움"],pref:["웃김","가벼움","공감"],desc:"자극·무거운 내용 제외"}};
+// [카테고리,소분류,프로그램명,채널/방송사,분(대략),태그,강도,화면집중,플랫폼,썸네일 영상ID,회차표시,직접링크]
+// 영상ID·회차는 2026-12-01 기준 확인한 스냅샷. 실제 서비스에서는 YouTube Data API로 매번 최신화.
+const OTT_LINK={"솔로지옥":"https://www.netflix.com/title/82028025","흑백요리사":"https://www.netflix.com/kr/title/81728365","오징어 게임":"https://www.netflix.com/title/81040344","무빙":"https://www.disneyplus.com/ko-kr/browse/entity-a775613d-a93c-4be4-bef5-654f6b752699"};
+const C=[
+["시사·교양","범죄 추적","그것이 알고싶다","SBS",50,["몰입","자극","반전"],5,4,"유튜브",null,"",null],
+["시사·교양","탐사","탐정들의 영업비밀","채널A",30,["반전","자극","몰입"],3,3,"유튜브","TbqFkcLwfQw","139회",null],
+["시사·교양","교양","세상에 나쁜 개는 없다","EBS",16,["공감","가벼움","차분"],2,3,"유튜브","H9TEU1IFjas","최근화",null],
+["웹드라마·숏폼","콩트","숏박스","숏박스",13,["웃김","공감","가벼움"],1,3,"유튜브","342Pei2eJNc","최신 영상",null],
+["웹드라마·숏폼","웹드라마","띱","띱",15,["공감","가벼움","웃김"],2,3,"유튜브",null,"",null],
+["웹드라마·숏폼","공감 드라마","짧은대본","짧은대본",9,["공감","반전","가벼움"],2,3,"유튜브","CJfLHU7s03k","주인공 서사",null],
+["예능 클립","레전드 예능","무한도전","MBC",15,["웃김","가벼움"],1,2,"유튜브","CCTDvm8Va78","몸개그 BEST",null],
+["예능 클립","토크 예능","유 퀴즈 온 더 블럭","tvN",25,["웃김","공감","차분"],1,2,"유튜브",null,"",null],
+["예능 클립","버라이어티","놀면 뭐하니?","MBC",20,["웃김","가벼움"],1,2,"유튜브",null,"",null],
+["예능 클립","관찰 예능","나 혼자 산다","MBC",20,["웃김","가벼움","공감"],1,2,"유튜브",null,"",null],
+["예능 클립","상담·갈등","이혼숙려캠프","JTBC",21,["자극","공감","몰입"],4,3,"유튜브","DUayL6hHlaE","261126 방송",null],
+["영화 리뷰","결말 포함","B급 리뷰","B급 리뷰",9,["해설","가벼움","반전"],2,2,"유튜브","TwGab55NuPU","결말 포함",null],
+["OTT 예능·드라마","연애 예능","솔로지옥","넷플릭스",60,["공감","웃김","몰입"],2,3,"넷플릭스","vEslZwI3jEo","시즌5",OTT_LINK["솔로지옥"]],
+["OTT 예능·드라마","서바이벌","흑백요리사","넷플릭스",65,["몰입","반전"],3,4,"넷플릭스","vebF7wUQLMo","",OTT_LINK["흑백요리사"]],
+["OTT 예능·드라마","스릴러","오징어 게임","넷플릭스",55,["몰입","반전","자극"],5,5,"넷플릭스",null,"",OTT_LINK["오징어 게임"]],
+["OTT 예능·드라마","연애 예능","환승연애","티빙",60,["공감","몰입","자극"],3,3,"티빙","teush63g3FE","",null],
+["OTT 예능·드라마","스케치 코미디","SNL 코리아","쿠팡플레이",70,["웃김","가벼움"],2,3,"쿠팡플레이",null,"",null],
+["OTT 예능·드라마","액션 드라마","무빙","디즈니+",50,["몰입","반전"],4,5,"디즈니+","YuUoMHoFAZk","",OTT_LINK["무빙"]],
+["OTT 예능·드라마","버라이어티","런닝맨","웨이브",70,["웃김","가벼움"],1,2,"웨이브",null,"",null],
+["예능 클립","토크 예능","침착맨","침착맨",18,["웃김","가벼움","공감"],1,2,"유튜브","0rAM6avf2lA","밥 먹다가 자꾸 우는 사람",null],
+["예능 클립","레전드 예능","무한도전","오분순삭",16,["웃김","가벼움"],1,2,"유튜브","BwldTBr_njY","헛소리 모음.zip",null],
+["예능 클립","토크 예능","더 어려운 문제 없습니까 형님","유튜브",65,["웃김","가벼움","공감"],1,3,"유튜브","6Fy0k-Kq4uc","",null],
+["예능 클립","관찰 예능","전지적 참견 시점","엠뚜루마뚜루",23,["웃김","가벼움","공감"],1,2,"유튜브","AGkkSqe5B14","채령X채연 (261121)",null],
+["브이로그·맛집","브이로그","찰스엔터","찰스엔터",36,["웃김","가벼움","공감"],1,2,"유튜브","XsCiyY9f00k","본가에서 일주일만에 3kg 찌는 브이로그",null],
+["브이로그·맛집","맛집·여행","곽범 (ootb STUDIO)","ootb STUDIO",37,["웃김","가벼움","공감"],1,2,"유튜브","uT2SHqeAYDg","제주 혼자여행 인기 맛집",null],
+["브이로그·맛집","다큐·일상","고재영","고재영",40,["공감","차분","몰입"],1,3,"유튜브","SjOecqbgFOA","100시간 동안 아기를 돌보면 생기는 일",null],
+["브이로그·맛집","맛집·여행","와썹맨","와썹맨-Wassup Man",24,["웃김","가벼움","공감"],1,2,"유튜브","8Npj1CbPuM0","신용산역 직장인 핫플",null],
+["영화 리뷰","명작 해설","머니그라피","머니그라피",64,["해설","차분","몰입"],2,4,"유튜브","Rwx2EGl7i2U","심통난 씨네필 셋과 함께하는 명작 영화 월드컵",null],
+].map((a,i)=>({id:i,cat:a[0],sub:a[1],title:a[2],ch:a[3],min:a[4],tags:a[5],inten:a[6],screen:a[7],pf:a[8],vid:a[9],ep:a[10],link:a[11]}));
+
+// ===== 상태 =====
+const DEF={catW:{},tagW:{},chW:{},hist:[],seen:{},eps:.15,subs:["유튜브","넷플릭스"],w:{cat:1,tag:1,ch:1,time:3,mood:1.2,fresh:.6,rep:1},sel:{time:30,mood:"가볍게 ☁️",mode:"혼밥 🧍",age:"20~30대 💼"}};
+let S=Object.assign({},DEF,JSON.parse(localStorage.getItem("bap3")||"{}"));
+if(!MOODS[S.sel.mood])S.sel.mood=DEF.sel.mood;if(!MODES[S.sel.mode])S.sel.mode=DEF.sel.mode;if(!AGES[S.sel.age])S.sel.age=DEF.sel.age;
+Object.keys(CATS).forEach(k=>{if(S.catW[k]==null)S.catW[k]=3});
+const save=()=>localStorage.setItem("bap3",JSON.stringify(S));
+let shown=[];
+function toast(t){const e=document.getElementById("toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),1500)}
+
+// ===== 점수 =====
+function score(c){
+ const m=MOODS[S.sel.mood],w=S.w,b={};
+ b["카테고리 선호"]=w.cat*((S.catW[c.cat]-2.5)/2.5);
+ b["태그 취향"]=w.tag*Math.max(-1,Math.min(1,c.tags.reduce((s,t)=>s+(S.tagW[t]||0),0)/Math.max(1,c.tags.length)));
+ b["채널·작품 취향"]=w.ch*Math.max(-1,Math.min(1,S.chW[c.ch]||0));
+ const r=c.min/S.sel.time; b["시간 적합"]=w.time*(r<=1.05?r:-(r-1)*4);
+ const hit=c.tags.filter(t=>m.tags.includes(t)).length;
+ b["기분 적합"]=w.mood*((hit?0.6+0.4*Math.min(1,hit/2):-.2)+(c.inten<=m.maxInt?0.3:-0.8));
+ {const md=MODES[S.sel.mode]; b["모드 적합("+S.sel.mode.split(" ")[0]+")"]=0.4*c.tags.filter(t=>md.pref.includes(t)).length;b["연령대 적합("+S.sel.age.split(" ")[0]+")"]=0.4*c.tags.filter(t=>AGES[S.sel.age].pref.includes(t)).length;}
+ const sc=S.seen[c.id];
+ b["신선도"]=sc?-w.fresh:w.fresh*.5;
+ b["최근 반복"]=-w.rep*(S.hist.slice(-8).filter(h=>C[h.id]&&C[h.id].cat===c.cat).length*0.15+(shown.includes(c.id)?1.5:0));
+ if(sc&&sc.dis)b["싫어요 제외"]=-5;
+ return {total:Object.values(b).reduce((a,x)=>a+x,0),b};
+}
+function okMode(c){return[MODES[S.sel.mode],AGES[S.sel.age]].every(md=>c.inten<=md.maxInten&&c.screen<=md.maxScreen&&!c.tags.some(t=>md.ban.includes(t)))}
+function recommend(){
+ if(!S.subs.length){toast("보는 서비스를 하나 이상 골라주세요");return}
+ const t=S.sel.time;
+ const base=C.filter(c=>avail(c)&&okMode(c)&&!(S.seen[c.id]&&S.seen[c.id].dis));
+ // 식사 시간에 맞는 길이만 후보로. 3개 미만이면 범위를 단계적으로 넓힘
+ let pool=[],relaxed=false;
+ for(const [lo,hi] of [[.35,1.15],[.2,1.3],[0,1.7]]){pool=base.filter(c=>c.min>=lo*t&&c.min<=hi*t);if(pool.length>=3)break;relaxed=true}
+ if(!pool.length){results.innerHTML=`<div class="empty">${S.sel.mode.split(" ")[0]} 모드 + ${t}분에 맞는 영상이 없어요.<br>구독 서비스를 늘리거나 시간·모드를 바꿔보세요.</div>`;return}
+ let scored=pool.map(c=>{const x=score(c);return{c,b:x.b,total:x.total,r:x.total+Math.random()*1.2}}).sort((a,b)=>b.r-a.r);
+ const fresh=scored.filter(x=>!shown.includes(x.c.id));if(fresh.length>=3)scored=fresh;
+ let pick=[];const cc={};for(const x of scored){if((cc[x.c.cat]||0)<2){pick.push(x);cc[x.c.cat]=(cc[x.c.cat]||0)+1}if(pick.length==3)break}
+ for(const x of scored){if(pick.length>=3)break;if(!pick.includes(x))pick.push(x)}
+ if(Math.random()<S.eps*3&&pick.length>=3){
+  const cnt={};S.hist.forEach(h=>{cnt[h.cat]=(cnt[h.cat]||0)+1});
+  const rare=Object.keys(CATS).sort((a,b)=>(cnt[a]||0)-(cnt[b]||0));
+  for(const r of rare){const cand=scored.find(x=>x.c.cat===r&&!pick.includes(x));
+   if(cand){cand.explore=true;pick[2]=cand;break}}
+ }
+ shown=pick.map(p=>p.c.id);renderResults(pick,relaxed);
+}
+const GR={"시사·교양":["#4a5d8a","#1a2440"],"웹드라마·숏폼":["#ff8a5c","#b8400e"],"예능 클립":["#ffc53d","#d97706"],"영화 리뷰":["#9b6bff","#4c1d95"],"브이로그·맛집":["#34c38f","#0f6b4a"],"OTT 예능·드라마":["#f05252","#7a1414"]};
+const yt=id=>"https://www.youtube.com/watch?v="+id;
+const ytLatest=c=>"https://www.youtube.com/results?search_query="+encodeURIComponent(c.title)+"&sp=CAI%253D";
+// 작품/프로그램 페이지(메인 버튼)
+function lk(c){if(c.link)return c.link;if(c.pf=="유튜브")return c.vid?yt(c.vid):ytLatest(c);return SEARCH[up(c)](encodeURIComponent(c.title))}
+// 사용자가 구독 중인 서비스 우선으로 표시/연결
+const up=c=>c.provs&&c.provs.length?(c.provs.find(p=>S.subs.includes(p))||c.provs[0]):c.pf;
+const avail=c=>c.provs&&c.provs.length?c.provs.some(p=>S.subs.includes(p)):S.subs.includes(c.pf);
+const direct=c=>!!(c.link||(c.pf=="유튜브"&&c.vid));
+// 썸네일 클릭 대상: 영상(유튜브) 또는 예고편(OTT)
+const thumbLink=c=>(c.pf=="유튜브"&&c.vid)?yt(c.vid):lk(c);
+function why(p){return `<details class="why"><summary>왜 추천했나요? 점수 ${p.total.toFixed(2)}</summary>${Object.entries(p.b).map(([k,v])=>`<div><span>${k}</span><span>${v>=0?'+':''}${v.toFixed(2)}</span></div>`).join("")}</details>`}
+function acts(c){return `<div class="acts"><a target="_blank" href="${lk(c)}">${up(c)}에서 보기${direct(c)?'':' (검색)'}</a>${c.vid&&c.pf!="유튜브"?`<a class="trlk" target="_blank" href="${yt(c.vid)}">▶예고편</a>`:''}<button onclick="fb(${c.id},1)">👍</button><button onclick="fb(${c.id},-1)">👎</button></div>`}
+function thumb(c,cls){
+ const g=`background:linear-gradient(135deg,${GR[c.cat][0]},${GR[c.cat][1]})`;
+ if(!c.vid&&!c.tb)return `<a class="th ${cls}" target="_blank" href="${thumbLink(c)}" style="${g}"><span class="em">${CATS[c.cat]}</span></a>`;
+ return `<a class="th ${cls}" target="_blank" href="${thumbLink(c)}" style="${g}"><img loading="lazy" src="${c.vid?`https://i.ytimg.com/vi/${c.vid}/hqdefault.jpg`:`https://image.tmdb.org/t/p/w780${c.tb}`}" onerror="this.remove()">${c.vid?'<span class="play"></span>':''}</a>`}
+const fit=c=>{const t=S.sel.time,r=c.min/t;if(r>1.05)return `⏱ ${t}분보다 조금 길어요`;if(r>=.7)return `⏱ ${t}분 식사에 딱 맞아요`;const n=Math.floor(t/c.min);return `⏱ 짧아서 ${n}편 연속으로 볼 수 있어요`};
+const epText=c=>`${c.ch}${c.ep?' · '+c.ep:''} · 약 ${c.min}분`;
+function renderResults(pick,relaxed){
+ const pf=c=>`<span class="pfb" style="--c:${PF[up(c)]}"><i></i>${up(c)}</span>`;
+ const h=pick[0],c=h.c;
+ let out=`<div class="basis">${S.sel.time}분 · ${S.sel.mode} (${MODES[S.sel.mode].desc}) · ${S.sel.age} (${AGES[S.sel.age].desc})${relaxed?' · 맞는 영상이 적어 길이 범위를 넓혔어요':''}</div><div class="hero">${thumb(c,"big")}<div class="body"><div class="badges">${pf(c)}<span class="cat">${c.cat} · ${c.sub}${h.explore?' · 새로운 시도':''}</span></div>
+ <div class="title">${c.title}</div><div class="meta">${epText(c)}</div><div class="fit">${fit(c)}</div>${c.ov?`<div class="ov">${c.ov}</div>`:''}
+ <div class="tags">${c.tags.map(t=>`<span>#${t}</span>`).join("")}</div>${acts(c)}${why(h)}</div></div>`;
+ out+=pick.slice(1).map((p,i)=>{const c=p.c;return `<div class="mini" style="animation-delay:${(i+1)*.1}s">${thumb(c,"sm")}<div class="mb">
+ <div class="badges">${pf(c)}<span class="cat">${c.sub}${p.explore?' · 새로운 시도':''}</span></div><div class="title">${c.title}</div><div class="meta">${epText(c)}</div><div class="fit">${fit(c)}</div>${acts(c)}</div></div>`}).join("");
+ out+=`<button class="again" onclick="recommend()">다시 뽑기</button>`;
+ results.innerHTML=out;
+ results.scrollIntoView({behavior:"smooth",block:"start"});
+}
+// ===== 학습 =====
+function fb(id,d){
+ const c=C[id],r=d>0?0.1:-0.15;
+ S.catW[c.cat]=Math.max(0,Math.min(5,S.catW[c.cat]+r*2.5));
+ c.tags.forEach(t=>S.tagW[t]=Math.max(-1,Math.min(1,(S.tagW[t]||0)+r)));
+ S.chW[c.ch]=Math.max(-1,Math.min(1,(S.chW[c.ch]||0)+r));
+ S.seen[id]={dis:d<0};
+ S.hist.push({id,cat:c.cat,d,t:new Date().toLocaleString("ko-KR")});
+ save();toast(d>0?"취향에 반영했어요":"앞으로 덜 보여드릴게요");buildProfile();
+}
+// ===== UI =====
+function buildChips(){
+ const mk=(el,list,key,fmt=x=>x)=>{el.innerHTML=list.map(v=>`<div class="chip ${S.sel[key]==v?'on':''}" onclick="S.sel['${key}']=${typeof v=='number'?v:`'${v}'`};save();buildChips();shown=[];recommend()">${fmt(v)}</div>`).join("")};
+ subChips.innerHTML=Object.keys(PF).map(p=>`<div class="chip sub ${S.subs.includes(p)?'on':''}" style="--c:${PF[p]}" onclick="togSub('${p}')"><i></i>${p}</div>`).join("");
+ mk(timeChips,TIMES,"time",v=>v+"분");mk(moodChips,Object.keys(MOODS),"mood");mk(modeChips,Object.keys(MODES),"mode");mk(ageChips,Object.keys(AGES),"age");
+}
+function togSub(p){S.subs=S.subs.includes(p)?S.subs.filter(x=>x!=p):[...S.subs,p];save();buildChips()}
+function buildProfile(){
+ catSliders.innerHTML=Object.keys(CATS).map(k=>`<div class="sl"><span>${CATS[k]} ${k}</span><input type="range" min="0" max="5" step="0.1" value="${S.catW[k]}" oninput="S.catW['${k}']=+this.value;save();this.nextElementSibling.textContent=(+this.value).toFixed(1)"><span>${S.catW[k].toFixed(1)}</span></div>`).join("");
+ const bars=o=>Object.keys(o).length?Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="row2"><span>${k}</span><span>${v>=0?'+':''}${v.toFixed(2)}</span></div><div class="bar"><i style="width:${(v+1)*50}%"></i></div>`).join(""):"아직 데이터가 없어요. 추천 카드에서 👍/👎를 눌러보세요.";
+ tagView.innerHTML=bars(S.tagW);chView.innerHTML=bars(S.chW);
+ eps.value=S.eps*100;epsV.textContent=Math.round(S.eps*100)+"%";
+ const nm={cat:"카테고리",tag:"태그",ch:"채널·작품",time:"시간",mood:"기분",fresh:"신선도",rep:"반복 감점"};
+ wSliders.innerHTML=Object.keys(S.w).map(k=>`<div class="sl"><span>${nm[k]}</span><input type="range" min="0" max="2.5" step="0.1" value="${S.w[k]}" oninput="S.w['${k}']=+this.value;save();this.nextElementSibling.textContent=(+this.value).toFixed(1)"><span>${S.w[k].toFixed(1)}</span></div>`).join("");
+ hist.innerHTML=S.hist.length?S.hist.slice().reverse().map(h=>`<div class="hist"><span class="e">${h.d>0?'👍':'👎'}</span><div><b>${C[h.id].title}</b><div class="meta">${C[h.id].pf} · ${C[h.id].ch} · ${h.t}</div></div></div>`).join(""):'<div class="empty">아직 기록이 없어요</div>';
+}
+function tab(n){[0,1,2].forEach(i=>{document.getElementById("p"+i).classList.toggle("hide",i!=n);document.getElementById("t"+i).classList.toggle("on",i==n)});document.getElementById('cta').style.display=n==0?'block':'none';buildProfile();window.scrollTo(0,0)}
+
+// ===== TMDB 연동: 한국 OTT 인기 작품 + 실제 제공 서비스 =====
+const TMDB_KEY="6d83280161e13467eab19e78f61546d4";
+const TP={"넷플릭스":8,"디즈니+":337,"웨이브":356,"티빙":1883,"쿠팡플레이":1881};
+const PNAME={};Object.entries(TP).forEach(([k,v])=>PNAME[v]=k);
+async function tmdb(path,params={}){
+ const u=new URL("https://api.themoviedb.org/3"+path);
+ u.searchParams.set("api_key",TMDB_KEY);u.searchParams.set("language","ko-KR");
+ for(const k in params)u.searchParams.set(k,params[k]);
+ const r=await fetch(u);if(!r.ok)throw new Error("TMDB "+r.status);return r.json();
+}
+function attrs(g,rt){
+ const has=x=>g.includes(x);let tags,inten,screen,sub;
+ if(has(80)||has(9648)||has(10759)||has(10765)){tags=["몰입","반전","자극"];inten=4;screen=5;sub=has(80)?"범죄·스릴러":"액션·미스터리"}
+ else if(has(10764)||has(10767)){tags=["웃김","가벼움","공감"];inten=2;screen=3;sub="예능"}
+ else if(has(35)){tags=["웃김","가벼움"];inten=1;screen=3;sub="코미디"}
+ else if(has(99)){tags=["차분","해설"];inten=1;screen=2;sub="다큐"}
+ else if(has(16)){tags=["가벼움"];inten=1;screen=3;sub="애니메이션"}
+ else{tags=["공감","몰입"];inten=3;screen=4;sub="드라마"}
+ return {tags,inten,screen,sub,min:rt||(sub=="예능"?70:50)};
+}
+function setStatus(t){const e=document.getElementById("status");if(e)e.textContent=t}
+function applyTMDB(data){
+ const byTitle={};C.forEach(c=>byTitle[c.title]=c);
+ // 1) 기존 OTT 작품: 실제 제공 서비스로 보정
+ Object.entries(data.curated||{}).forEach(([t,provs])=>{if(byTitle[t]&&provs.length)byTitle[t].provs=provs});
+ // 2) TMDB 인기 작품 추가
+ let added=0;
+ (data.items||[]).forEach(it=>{
+  if(byTitle[it.name]){const c=byTitle[it.name];c.provs=[...new Set([...(c.provs||[]),...it.provs])];if(!c.tb&&!c.vid)c.tb=it.backdrop;if(!c.ov)c.ov=it.overview;return}
+  const a=attrs(it.genres||[],it.rt);
+  C.push({id:C.length,cat:"OTT 예능·드라마",sub:a.sub,title:it.name,ch:it.provs.join("·"),min:a.min,tags:a.tags,inten:a.inten,screen:a.screen,pf:it.provs[0],provs:it.provs,vid:null,tb:it.backdrop,ep:"",link:null,ov:it.overview,tmdb:it.tid});added++;
+ });
+ setStatus("TMDB 연동 · OTT "+added+"개 추가");
+}
+async function loadTMDB(){
+ let cached=null;try{cached=JSON.parse(localStorage.getItem("bap_tmdb")||"null")}catch(e){}
+ if(cached&&Date.now()-cached.t<864e5&&cached.data){applyTMDB(cached.data);return}
+ setStatus("TMDB에서 불러오는 중…");
+ try{
+  const map={};
+  await Promise.all(Object.entries(TP).map(async([pf,pid])=>{
+   const d=await tmdb("/discover/tv",{with_watch_providers:pid,watch_region:"KR",with_watch_monetization_types:"flatrate",with_original_language:"ko",sort_by:"popularity.desc"});
+   d.results.slice(0,12).forEach(x=>{const m=map[x.id]=map[x.id]||{tid:x.id,name:x.name,backdrop:x.backdrop_path||x.poster_path,genres:x.genre_ids||[],provs:[],overview:x.overview||""};m.provs.push(pf)});
+  }));
+  const items=Object.values(map);
+  await Promise.all(items.map(async it=>{try{const d=await tmdb("/tv/"+it.tid);it.rt=(d.last_episode_to_air&&d.last_episode_to_air.runtime)||(d.episode_run_time&&d.episode_run_time[0])||0;if(d.genres&&d.genres.length)it.genres=d.genres.map(g=>g.id)}catch(e){it.rt=0}}));
+  // 기존 OTT 작품의 실제 제공 서비스 확인
+  const curated={};
+  await Promise.all(C.filter(c=>c.pf!="유튜브").map(async c=>{try{
+   const r=await tmdb("/search/tv",{query:c.title});const hit=r.results&&r.results[0];if(!hit)return;
+   const w=await tmdb("/tv/"+hit.id+"/watch/providers");const kr=w.results&&w.results.KR;
+   const names=((kr&&kr.flatrate)||[]).map(x=>PNAME[x.provider_id]).filter(Boolean);
+   if(names.length)curated[c.title]=names;
+  }catch(e){}}));
+  const data={items,curated};
+  try{localStorage.setItem("bap_tmdb",JSON.stringify({t:Date.now(),data}))}catch(e){}
+  applyTMDB(data);
+ }catch(e){setStatus("TMDB 연결 실패 · 기본 목록 사용")}
+}
+buildChips();buildProfile();loadTMDB();
+</script></body></html>
